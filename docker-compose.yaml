@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mapcolonies-wordcloud-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wordcloud}
+      POSTGRES_USER: ${POSTGRES_USER:-wordcloud}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wordcloud}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - ./provisioning/seed:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-wordcloud} -d ${POSTGRES_DB:-wordcloud}']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  grafana:
+    extends:
+      file: .config/docker-compose-base.yaml
+      service: grafana
+    depends_on:
+      postgres:
+        condition: service_healthy

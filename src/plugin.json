@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "panel",
+  "name": "Word Cloud",
+  "id": "mapcolonies-wordcloud-panel",
+  "info": {
+    "keywords": ["panel", "wordcloud", "tagcloud", "text", "visualization"],
+    "description": "Modern Word Cloud / Tag Cloud panel plugin for Grafana v13+ with native FieldConfig, DataLinks, tokenization, and deterministic layout.",
+    "author": {
+      "name": "MapColonies",
+      "url": "https://github.com/MapColonies"
+    },
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [
+      {
+        "name": "GitHub",
+        "url": "https://github.com/MapColonies/grafana-word-cloud-plugin"
+      },
+      {
+        "name": "Issues",
+        "url": "https://github.com/MapColonies/grafana-word-cloud-plugin/issues"
+      },
+      {
+        "name": "License",
+        "url": "https://github.com/MapColonies/grafana-word-cloud-plugin/blob/main/LICENSE"
+      }
+    ],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "dependencies": {
+    "grafanaDependency": ">=13.0.0",
+    "plugins": []
+  }
+}

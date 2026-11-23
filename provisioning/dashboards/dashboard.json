@@ -1,0 +1,217 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "mapcolonies-wordcloud-panel",
+      "title": "Pre-aggregated Word Frequencies (Click to Filter)",
+      "description": "Queries PostgreSQL word_frequencies table. Click any word to update the $selected_word dashboard variable.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "wordcloud-postgres"
+      },
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "links": [
+            {
+              "title": "Search \"${__data.fields.word}\" on GitHub",
+              "url": "https://github.com/search?q=${__data.fields.word}",
+              "targetBlank": true
+            }
+          ],
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "inputMode": "fields",
+        "wordField": "word",
+        "valueField": "count",
+        "duplicateReducer": "sum",
+        "maxWords": 150,
+        "fontScale": "sqrt",
+        "minFontSize": 14,
+        "maxFontSize": 60,
+        "spiral": "archimedean",
+        "padding": 4,
+        "rotationPreset": "horizontal",
+        "seed": 42,
+        "enableTooltip": true,
+        "showPercentageInTooltip": true,
+        "clickVariable": "selected_word"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT word, count FROM word_frequencies ORDER BY count DESC;"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "mapcolonies-wordcloud-panel",
+      "title": "Empty Data State",
+      "datasource": {
+        "type": "testdata",
+        "uid": "trlxrdZVk"
+      },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "inputMode": "fields",
+        "maxWords": 150
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "scenarioId": "no_data_points"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "mapcolonies-wordcloud-panel",
+      "title": "Client-Side Log Tokenization",
+      "description": "Tokenizes raw log_messages text in the browser with stop-word filtering.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "wordcloud-postgres"
+      },
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 10 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "continuous-BlPu" }
+        },
+        "overrides": []
+      },
+      "options": {
+        "inputMode": "tokenize",
+        "wordField": "message",
+        "tokenDelimiter": "[^\\p{L}\\p{N}_-]+",
+        "caseNormalization": "lowercase",
+        "stopWords": "the, and, in, to, for, of, from, with, on, via, into, while",
+        "maxWords": 80,
+        "minFontSize": 14,
+        "maxFontSize": 52,
+        "fontScale": "linear",
+        "rotationPreset": "horizontal",
+        "seed": 7,
+        "enableTooltip": true,
+        "showPercentageInTooltip": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT message FROM log_messages;"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "mapcolonies-wordcloud-panel",
+      "title": "Multilingual & Hebrew (RTL) + Custom Color Field",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "wordcloud-postgres"
+      },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 10 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" }
+        },
+        "overrides": []
+      },
+      "options": {
+        "inputMode": "fields",
+        "wordField": "term",
+        "valueField": "weight",
+        "maxWords": 100,
+        "minFontSize": 16,
+        "maxFontSize": 56,
+        "fontScale": "log",
+        "rotationPreset": "horizontal",
+        "seed": 99,
+        "enableTooltip": true,
+        "showPercentageInTooltip": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT term, weight FROM multilingual_terms ORDER BY weight DESC;"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "mapcolonies-wordcloud-panel",
+      "title": "Custom Color Column & Orthogonal Rotation",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "wordcloud-postgres"
+      },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 20 },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "inputMode": "fields",
+        "wordField": "word",
+        "valueField": "count",
+        "colorField": "color",
+        "maxWords": 150,
+        "minFontSize": 14,
+        "maxFontSize": 56,
+        "fontScale": "sqrt",
+        "rotationPreset": "orthogonal",
+        "spiral": "rectangular",
+        "seed": 13,
+        "enableTooltip": true,
+        "showPercentageInTooltip": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT word, count, color FROM word_frequencies ORDER BY count DESC;"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 40,
+  "tags": ["wordcloud", "mapcolonies", "demo"],
+  "templating": {
+    "list": [
+      {
+        "name": "selected_word",
+        "label": "Selected Word",
+        "type": "textbox",
+        "current": { "text": "", "value": "" },
+        "query": ""
+      }
+    ]
+  },
+  "time": { "from": "now-6h", "to": "now" },
+  "title": "MapColonies Word Cloud Demo",
+  "uid": "mapcolonies-wordcloud-demo",
+  "version": 1
+}
