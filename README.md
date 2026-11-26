@@ -24,27 +24,31 @@ A modern, production-grade **Word Cloud / Tag Cloud** panel plugin for **Grafana
 
 ## Quick Start (Full Local Stack with Docker Compose)
 
-This repository includes a self-contained `docker-compose.yaml` bundling **Grafana 13**, **PostgreSQL 16**, an automatic SQL seed script (`provisioning/seed/01-seed.sql`), a pre-configured PostgreSQL data source, and a 5-panel demo dashboard.
+This repository includes a self-contained `docker-compose.yaml` bundling **Grafana 13**, **PostgreSQL 16**, **Elasticsearch 8.17**, automatic seed scripts (`provisioning/seed/01-seed.sql` and `provisioning/seed/seed-es.sh`), pre-configured PostgreSQL & Elasticsearch data sources, and a 7-panel demo dashboard.
 
 ```bash
 # 1. Install dependencies & build the plugin
 pnpm install
 pnpm run build
 
-# 2. Start PostgreSQL (auto-seeded) + Grafana 13
+# 2. Start PostgreSQL + Elasticsearch (auto-seeded) + Grafana 13
 docker compose up --build
 ```
 
 Open **http://localhost:3000** and navigate to **Dashboards -> MapColonies Word Cloud Demo**.
 
-### On-Demand Database Re-Seeding
+### On-Demand Re-Seeding
 
 ```bash
-# Re-apply base seed data
+# Re-apply PostgreSQL + Elasticsearch seed data
 pnpm run seed
 
-# Re-seed + inject 300 synthetic words for layout/performance stress testing
-pnpm run seed -- --stress 300
+# Re-seed only one source
+pnpm run seed -- --only postgres
+pnpm run seed -- --only es
+
+# Re-seed PostgreSQL + inject 300 synthetic words for layout/performance stress testing
+pnpm run seed -- --only postgres --stress 300
 ```
 
 ## Development & Testing

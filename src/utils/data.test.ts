@@ -76,6 +76,24 @@ describe('extractWords', () => {
     ]);
   });
 
+  it('extracts all numeric fields from a wide-format frame when no string field exists (Elasticsearch / Prometheus wide format)', () => {
+    const wideFrame = toDataFrame({
+      fields: [
+        { name: 'Time', type: FieldType.time, values: [1000, 2000] },
+        { name: 'tile-server', type: FieldType.number, values: [40, 60] },
+        { name: 'catalog-api', type: FieldType.number, values: [15, 25] },
+        { name: 'auth-gateway', type: FieldType.number, values: [10, 5] },
+      ],
+    });
+
+    const words = extractWords([wideFrame], makeOptions({ duplicateReducer: 'sum' }), theme);
+    expect(words.map((w) => [w.fullText, w.value])).toEqual([
+      ['tile-server', 100],
+      ['catalog-api', 40],
+      ['auth-gateway', 15],
+    ]);
+  });
+
   it('supports client-side tokenization mode with stop words and case normalization', () => {
     const frame = toDataFrame({
       fields: [

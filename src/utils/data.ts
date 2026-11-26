@@ -168,22 +168,28 @@ export function extractWords(frames: DataFrame[], options: WordCloudOptions, the
         });
       }
     } else if (!wordField && valueField) {
-      // Prometheus / time-series fallback: use series displayName as word
-      const seriesWord = getFieldDisplayName(valueField, frame, frames).trim();
-      if (!seriesWord || stopWords.has(seriesWord.toLowerCase())) {
-        continue;
-      }
+      // Prometheus / Elasticsearch wide-format fallback: use each numeric field's displayName as word
+      const numericFields = options.valueField
+        ? [valueField]
+        : frame.fields.filter((f) => f.type === FieldType.number);
 
-      for (let i = 0; i < valueField.values.length; i++) {
-        const rawVal = Number(valueField.values[i]);
-        if (!Number.isFinite(rawVal)) {
+      for (const numField of numericFields) {
+        const seriesWord = getFieldDisplayName(numField, frame, frames).trim();
+        if (!seriesWord || stopWords.has(seriesWord.toLowerCase())) {
           continue;
         }
-        addObservation(accumulators, seriesWord, rawVal, {
-          sourceFrame: frame,
-          sourceField: valueField,
-          sourceRowIndex: i,
-        });
+
+        for (let i = 0; i < numField.values.length; i++) {
+          const rawVal = Number(numField.values[i]);
+          if (!Number.isFinite(rawVal)) {
+            continue;
+          }
+          addObservation(accumulators, seriesWord, rawVal, {
+            sourceFrame: frame,
+            sourceField: numField,
+            sourceRowIndex: i,
+          });
+        }
       }
     }
   }

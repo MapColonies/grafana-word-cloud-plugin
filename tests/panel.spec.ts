@@ -50,3 +50,16 @@ test('should render Hebrew / RTL and Unicode terms cleanly', async ({
   await expect(words.first()).toBeVisible();
   await expect(page.locator('[data-testid="wordcloud-word"][data-word="מיפוי"]')).toBeVisible();
 });
+
+test('should render Elasticsearch Terms aggregation word cloud', async ({
+  gotoPanelEditPage,
+  readProvisionedDashboard,
+  page,
+}) => {
+  const dashboard = await readProvisionedDashboard({ fileName: 'dashboard.json' });
+  await gotoPanelEditPage({ dashboard, id: '6' });
+
+  const words = page.getByTestId('wordcloud-word');
+  await expect(words.first()).toBeVisible();
+  expect(await words.count()).toBeGreaterThan(5);
+});
