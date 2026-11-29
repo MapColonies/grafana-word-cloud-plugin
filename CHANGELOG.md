@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-11-29
+
+### Fixed
+- Fixed tooltip and DataLinks menu compatibility on Grafana `13.0–13.2` by replacing `theme.typography.sm.fontSize` (Grafana 13.3+) with `theme.typography.pxToRem(12)` in `WordCloudTooltip` and `DataLinksMenu`.
+
+### Changed
+- Updated `@emotion/css` (`11.13.5`), `typescript` (`5.9.3`), `@typescript-eslint/*` (`8.74.0`), and `eslint-config-prettier` (`10.1.9`).
+- Tuned `.github/dependabot.yml` to ignore semver-major updates for `webpack-cli` and `@types/node` (kept aligned with `@grafana/create-plugin` and Node 24).
+
 ## [1.0.1] - 2026-11-29
 
 ### Changed
