@@ -1,37 +1,66 @@
-# MapColonies Grafana Word Cloud Plugin
+<div align="center">
+
+<img src="src/img/logo.svg" alt="MapColonies Word Cloud Panel Logo" width="76" height="76" />
+
+# MapColonies Word Cloud Panel for Grafana
+
+**A modern, deterministic, React 19–native Word Cloud / Tag Cloud visualization for Grafana v13+.**
 
 [![CI](https://github.com/MapColonies/grafana-word-cloud-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/MapColonies/grafana-word-cloud-plugin/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/MapColonies/grafana-word-cloud-plugin)](https://github.com/MapColonies/grafana-word-cloud-plugin/releases)
 [![Grafana >=13.0.0](https://img.shields.io/badge/Grafana-%3E%3D13.0.0-F46800?logo=grafana&logoColor=white)](https://grafana.com/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A modern, production-grade **Word Cloud / Tag Cloud** panel plugin for **Grafana v13+ (React 19)** built by [MapColonies](https://github.com/MapColonies). Designed as a clean, actively maintained replacement for `magnesium-wordcloud-panel`.
+[Features](#features) · [Screenshots](#screenshots) · [Deployment](#deployment--installation) · [Data Sources](#data-source-query-recipes) · [Panel Options](#panel-options-reference) · [Local Demo](#local-development-stack-docker-compose) · [Migration](MIGRATION.md)
+
+<br />
+
+<img src="src/img/screenshots/tooltip-hover.png" alt="MapColonies Word Cloud Panel — Interactive Tooltips, Log Tokenization & Hebrew RTL" width="100%" />
+
+</div>
+
+---
+
+## Why `mapcolonies-wordcloud-panel`?
+
+Built from the ground up by [MapColonies](https://github.com/MapColonies) as a robust, actively maintained replacement for the unmaintained `magnesium-wordcloud-panel`:
+
+- **Grafana v13+ & React 19 Native:** Zero legacy `@grafana/toolkit` or abandoned `react-wordcloud` dependencies. Built on `@grafana/create-plugin`, `@grafana/*` 13.x SDKs, and `d3-cloud` v2.
+- **Stable Across Refreshes:** Uses a deterministic Mulberry32 seeded PRNG so your word cloud never jumps around randomly on every dashboard refresh.
+- **Works With Any Data Source:** SQL (PostgreSQL, MySQL, ClickHouse), Elasticsearch, OpenSearch, Prometheus, Loki, InfluxDB, Infinity/JSON, and TestData.
 
 - **Plugin ID:** `mapcolonies-wordcloud-panel`
-- **Grafana Compatibility:** `>= 13.0.0` (React 19, `@grafana/*` 13.x SDK)
-- **Rendering:** Deterministic `d3-cloud` v2 layout + declarative React 19 `<svg>` (crisp HiDPI, Unicode & Hebrew/RTL safe)
+- **Grafana Compatibility:** `>= 13.0.0` (verified via automated Playwright E2E across `13.0`, `13.1`, `13.2`, `13.3`, and `nightly`)
 
 ---
 
 ## Features
 
-- **Data-Source Agnostic Ingestion:** Works with PostgreSQL, MySQL, ClickHouse, Elasticsearch, OpenSearch, Prometheus, Loki, InfluxDB, Infinity/JSON, and TestData.
-  - **Pre-aggregated (`fields`) mode:** Auto-detects `word` (string) + `value` (numeric) columns, with manual field pickers.
-  - **Wide-format & Time-series fallback:** Automatically uses each numeric series' `displayName` when no string column exists (Prometheus, Elasticsearch `Terms + Date Histogram`).
-  - **Client-side tokenization (`tokenize`) mode:** Splits raw text/log lines using a Unicode-aware regex delimiter, normalizes case, filters stop words, and counts frequencies.
-  - **Multi-frame aggregation:** Merges repeated words across rows and DataFrames using `sum`, `max`, `mean`, or `count`.
-- **Grafana v13 Native UX:**
-  - Full **`FieldConfig`** support: units, decimals, thresholds, continuous palettes, classic palette, single color, value mappings, and overrides.
-  - Optional per-word **`colorField`** column (hex, RGB, or Grafana color names).
-  - Theme-aware floating tooltip showing full (untruncated) word, formatted value, and `%` share.
-  - Native **`DataLinks`** (single-link direct open, multi-link context menu) and optional **click-to-set dashboard variable** for drill-down filtering.
-- **Deterministic & Stable Layout:** Mulberry32 seeded PRNG keeps word positions identical across dashboard refreshes, with debounced resize handling.
+| Capability | Details |
+| :--- | :--- |
+| **Dual Data Ingestion** | **Pre-aggregated (`fields`) mode** auto-detects `word` + `value` columns (with manual pickers), or switch to **client-side `tokenize` mode** to split raw logs/text with Unicode regex, case folding, and stop-word filtering. |
+| **Multi-Frame & Wide-Format Support** | Merges duplicate words across rows and DataFrames (`sum`, `max`, `mean`, `count`) and automatically falls back to series `displayName` for Prometheus and wide-format Elasticsearch queries. |
+| **Crisp Declarative SVG & RTL** | Declarative React 19 `<svg>` rendering powered by `d3-cloud` v2 — razor-sharp at any DPI, debounced on panel resize, with full Unicode, emoji, and Hebrew/Arabic (RTL) support. |
+| **Native Grafana `FieldConfig`** | Full support for Grafana color schemes (Continuous palettes, Thresholds, Classic Palette, Single Color), units, decimals, value mappings, overrides, plus an optional per-word `colorField` column. |
+| **Rich Interactivity** | Theme-aware hover tooltips (full untruncated word, formatted value, `%` share), smooth hover dimming, native **`DataLinks`** (direct open or multi-link menu), keyboard accessibility, and **click-to-set dashboard variables** (`$selected_word`). |
+| **Typography & Layout Controls** | Configurable font family/weight, min/max font sizes, `linear` / `sqrt` / `log` scaling, `archimedean` / `rectangular` spirals, rotation presets (`horizontal`, `0°/90°`, custom range), word padding, truncation, and layout seed. |
+
+---
+
+## Screenshots
+
+### Custom Colors, Orthogonal Rotation & Live Elasticsearch (`Terms` + `Raw Data`)
+<img src="src/img/screenshots/orthogonal-and-elasticsearch.png" alt="Custom Color Column, Orthogonal Rotation, and Elasticsearch Terms & Raw Logs Tokenization" width="100%" />
+
+### Native Grafana v13 Panel Options Editor
+<img src="src/img/screenshots/panel-editor.png" alt="Grafana v13 Panel Options Editor for MapColonies Word Cloud Panel" width="100%" />
 
 ---
 
 ## Deployment & Installation
 
-Replace `v1.0.0` / `1.0.0` below with the desired tag from the [GitHub Releases](https://github.com/MapColonies/grafana-word-cloud-plugin/releases) page.
+Replace `v1.0.2` / `1.0.2` below with any tag from the [GitHub Releases](https://github.com/MapColonies/grafana-word-cloud-plugin/releases) page.
 
 > **Unsigned Plugin Note:** Releases published without a `GRAFANA_ACCESS_POLICY_TOKEN` are unsigned. Grafana requires explicitly allowlisting unsigned plugins via `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=mapcolonies-wordcloud-panel` (or `allow_loading_unsigned_plugins = mapcolonies-wordcloud-panel` under `[plugins]` in `grafana.ini`). If you sign the plugin with a Grafana Access Policy token, this allowlist is not required.
 
@@ -39,7 +68,7 @@ Replace `v1.0.0` / `1.0.0` below with the desired tag from the [GitHub Releases]
 
 ```bash
 grafana cli \
-  --pluginUrl https://github.com/MapColonies/grafana-word-cloud-plugin/releases/download/v1.0.0/mapcolonies-wordcloud-panel-1.0.0.zip \
+  --pluginUrl https://github.com/MapColonies/grafana-word-cloud-plugin/releases/download/v1.0.2/mapcolonies-wordcloud-panel-1.0.2.zip \
   plugins install mapcolonies-wordcloud-panel
 ```
 
@@ -61,7 +90,7 @@ services:
     ports:
       - '3000:3000'
     environment:
-      GF_INSTALL_PLUGINS: 'https://github.com/MapColonies/grafana-word-cloud-plugin/releases/download/v1.0.0/mapcolonies-wordcloud-panel-1.0.0.zip;mapcolonies-wordcloud-panel'
+      GF_INSTALL_PLUGINS: 'https://github.com/MapColonies/grafana-word-cloud-plugin/releases/download/v1.0.2/mapcolonies-wordcloud-panel-1.0.2.zip;mapcolonies-wordcloud-panel'
       GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: 'mapcolonies-wordcloud-panel'
 ```
 
@@ -71,27 +100,27 @@ Add the plugin URL and allowlist to your Helm `values.yaml`:
 
 ```yaml
 plugins:
-  - https://github.com/MapColonies/grafana-word-cloud-plugin/releases/download/v1.0.0/mapcolonies-wordcloud-panel-1.0.0.zip;mapcolonies-wordcloud-panel
+  - https://github.com/MapColonies/grafana-word-cloud-plugin/releases/download/v1.0.2/mapcolonies-wordcloud-panel-1.0.2.zip;mapcolonies-wordcloud-panel
 
 grafana.ini:
   plugins:
     allow_loading_unsigned_plugins: mapcolonies-wordcloud-panel
 ```
 
-For **air-gapped Kubernetes clusters**, mirror `mapcolonies-wordcloud-panel-1.0.0.zip` to your internal artifact registry (Artifactory / Nexus / S3 / Nginx) and point `plugins:` to that internal URL (or mount the unzipped `mapcolonies-wordcloud-panel/` directory into `/var/lib/grafana/plugins/mapcolonies-wordcloud-panel` via an `initContainer` / PVC).
+For **air-gapped Kubernetes clusters**, mirror `mapcolonies-wordcloud-panel-1.0.2.zip` to your internal artifact registry (Artifactory / Nexus / S3 / Nginx) and point `plugins:` to that internal URL (or mount the unzipped `mapcolonies-wordcloud-panel/` directory into `/var/lib/grafana/plugins/mapcolonies-wordcloud-panel` via an `initContainer` / PVC).
 
 ### 4. Manual / Air-Gapped Installation (with SHA256 Verification)
 
 ```bash
 # 1. Download the release archive and checksum file
-curl -LO https://github.com/MapColonies/grafana-word-cloud-plugin/releases/download/v1.0.0/mapcolonies-wordcloud-panel-1.0.0.zip
-curl -LO https://github.com/MapColonies/grafana-word-cloud-plugin/releases/download/v1.0.0/SHA256SUMS
+curl -LO https://github.com/MapColonies/grafana-word-cloud-plugin/releases/download/v1.0.2/mapcolonies-wordcloud-panel-1.0.2.zip
+curl -LO https://github.com/MapColonies/grafana-word-cloud-plugin/releases/download/v1.0.2/SHA256SUMS
 
 # 2. Verify archive integrity
 sha256sum -c SHA256SUMS
 
 # 3. Extract into Grafana's plugins directory
-unzip mapcolonies-wordcloud-panel-1.0.0.zip -d /var/lib/grafana/plugins/
+unzip mapcolonies-wordcloud-panel-1.0.2.zip -d /var/lib/grafana/plugins/
 
 # 4. Restart Grafana
 sudo systemctl restart grafana-server

@@ -28,7 +28,20 @@
         "url": "https://github.com/MapColonies/grafana-word-cloud-plugin/blob/main/LICENSE"
       }
     ],
-    "screenshots": [],
+    "screenshots": [
+      {
+        "name": "Interactive Word Cloud, Log Tokenization & RTL Support",
+        "path": "img/screenshots/tooltip-hover.png"
+      },
+      {
+        "name": "Custom Colors, Orthogonal Rotation & Elasticsearch Panels",
+        "path": "img/screenshots/orthogonal-and-elasticsearch.png"
+      },
+      {
+        "name": "Grafana v13 Native Panel Options Editor",
+        "path": "img/screenshots/panel-editor.png"
+      }
+    ],
     "version": "%VERSION%",
     "updated": "%TODAY%"
   },
