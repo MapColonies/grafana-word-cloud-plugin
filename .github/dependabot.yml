@@ -1,58 +1,40 @@
 version: 2
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: 'npm'
     directory: '/'
     schedule:
-      interval: 'weekly'
-    # Wait 5 days before updating to help circumvent supply chain attacks
+      interval: 'monthly'
+    # Wait 5 days before updating to help mitigate supply-chain attacks
     cooldown:
       default-days: 5
-      # Exclude plugin-e2e to prevent false positives with canary e2e tests
       exclude:
         - '@grafana/plugin-e2e'
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     ignore:
-      # Toolchain majors managed by @grafana/create-plugin (.config/)
-      - dependency-name: 'eslint'
-        update-types: ['version-update:semver-major']
-      - dependency-name: '@stylistic/eslint-plugin'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'sass-loader'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'typescript'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'webpack-cli'
-        update-types: ['version-update:semver-major']
-      - dependency-name: '@types/node'
+      # Handle major upgrades intentionally (and via `@grafana/create-plugin update`)
+      - dependency-name: '*'
         update-types: ['version-update:semver-major']
     commit-message:
       prefix: 'chore'
       include: 'scope'
     groups:
-      unit-test:
-        patterns:
-          - '@testing-library/*'
-          - 'jest*'
-          - '@types/jest'
-      eslint:
-        patterns:
-          - '@grafana/eslint-config'
-          - 'eslint*'
-          - '@typescript-eslint/*'
-          - '@stylistic/*'
       grafana:
         patterns:
           - '@grafana/*'
-        dependency-type: 'production'
         update-types:
           - 'minor'
           - 'patch'
-      react:
-        patterns:
-          - 'react'
-          - 'react-dom'
-          - '@types/react'
-          - '@types/react-dom'
+      runtime-dependencies:
+        dependency-type: 'production'
+        exclude-patterns:
+          - '@grafana/*'
+        update-types:
+          - 'minor'
+          - 'patch'
+      dev-dependencies:
+        dependency-type: 'development'
+        exclude-patterns:
+          - '@grafana/*'
         update-types:
           - 'minor'
           - 'patch'
@@ -60,7 +42,11 @@ updates:
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
-      interval: 'weekly'
+      interval: 'monthly'
+    open-pull-requests-limit: 1
     commit-message:
       prefix: 'chore(ci)'
-    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - '*'
