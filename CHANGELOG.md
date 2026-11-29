@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-11-29
+
+### Changed
+- Upgraded Grafana SDK packages (`@grafana/data`, `@grafana/i18n`, `@grafana/runtime`, `@grafana/schema`, `@grafana/ui`) from `13.2.4` to `13.3.1` ([#9](https://github.com/MapColonies/grafana-word-cloud-plugin/pull/9)).
+- Migrated deprecated `theme.typography.bodySmall` tokens to `theme.typography.sm` in `WordCloudTooltip` and `DataLinksMenu` for Grafana 13.3+ compatibility.
+- Upgraded `@testing-library/jest-dom` from deprecated `6.10.0` to `8.0.0`.
+- Updated GitHub Actions workflows (`action-gh-release@v3`, `e2e-version@v4.0.1`, `is-compatible@v1.1.0`, `bundle-size@v1.1.2`, `wait-for-grafana@v1.0.5`, `create-plugin-update@v2.1.1`) and tuned Dependabot rules for `.config/` toolchain packages.
+
 ## [1.0.0] - 2026-11-29
 
 ### Added
