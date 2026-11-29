@@ -1,29 +1,155 @@
-# This GitHub Action automates the process of building Grafana plugins.
-# (For more information, see https://github.com/grafana/plugin-actions/blob/main/build-plugin/README.md)
 name: Release
 
 on:
   push:
     tags:
-      - 'v*' # Run workflow on version tags, e.g. v1.0.0.
+      - 'v*'
+  workflow_dispatch:
 
-permissions: read-all
+permissions:
+  contents: read
 
 jobs:
-  release:
-    permissions:
-      contents: write
+  verify:
+    name: Verify release candidate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - uses: grafana/plugin-actions/build-plugin@build-plugin/v1.2.0
-        # Uncomment to enable plugin signing
-        # (For more info on how to generate the access policy token see https://grafana.com/developers/plugin-tools/publish-a-plugin/sign-a-plugin#generate-an-access-policy-token)
-        #with:
-        # Make sure to save the token in your repository secrets
-        #policy_token: $
-        # Usage of GRAFANA_API_KEY is deprecated, prefer `policy_token` option above
-        #grafana_token: $
+      - uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Verify tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          echo "Tag version: ${TAG_VERSION} | package.json version: ${PKG_VERSION}"
+          if [ "${TAG_VERSION}" != "${PKG_VERSION}" ]; then
+            echo "::error::Git tag v${TAG_VERSION} does not match package.json version ${PKG_VERSION}"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Unit tests
+        run: pnpm run test:ci
+
+      - name: Build production bundle
+        run: pnpm run build
+
+      - name: Validate React 19 compatibility
+        run: pnpm run validate:react
+
+  publish:
+    name: Package & Publish GitHub Release
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GRAFANA_ACCESS_POLICY_TOKEN: ${{ secrets.GRAFANA_ACCESS_POLICY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Build production bundle
+        run: pnpm run build
+
+      - name: Sign plugin (when GRAFANA_ACCESS_POLICY_TOKEN is configured)
+        if: env.GRAFANA_ACCESS_POLICY_TOKEN != ''
+        run: pnpm run sign
+
+      - name: Package release archive & checksums
+        id: package
+        run: |
+          PLUGIN_ID="$(node -p "require('./dist/plugin.json').id")"
+          PLUGIN_VERSION="$(node -p "require('./dist/plugin.json').info.version")"
+          ARCHIVE="${PLUGIN_ID}-${PLUGIN_VERSION}.zip"
+
+          mkdir -p release-artifacts
+          cp -r dist "${PLUGIN_ID}"
+          zip -r "release-artifacts/${ARCHIVE}" "${PLUGIN_ID}"
+          rm -rf "${PLUGIN_ID}"
+
+          (
+            cd release-artifacts
+            sha256sum "${ARCHIVE}" > "${ARCHIVE}.sha256"
+            sha256sum "${ARCHIVE}" > SHA256SUMS
+          )
+
+          echo "plugin_id=${PLUGIN_ID}" >> "$GITHUB_OUTPUT"
+          echo "plugin_version=${PLUGIN_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "archive=${ARCHIVE}" >> "$GITHUB_OUTPUT"
+          echo "signed=$([ -n "${GRAFANA_ACCESS_POLICY_TOKEN}" ] && echo 'true' || echo 'false')" >> "$GITHUB_OUTPUT"
+
+      - name: Validate plugin archive metadata
+        run: |
+          docker run --pull=always \
+            -v "$PWD/release-artifacts/${{ steps.package.outputs.archive }}:/archive.zip:ro" \
+            grafana/plugin-validator-cli -analyzer=metadatavalid /archive.zip
+
+      - name: Upload workflow build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.package.outputs.plugin_id }}-${{ steps.package.outputs.plugin_version }}
+          path: release-artifacts/*
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-artifacts/${{ steps.package.outputs.archive }}
+            release-artifacts/${{ steps.package.outputs.archive }}.sha256
+            release-artifacts/SHA256SUMS
+          body: |
+            ## Installation
+
+            **Grafana CLI:**
+            ```bash
+            grafana cli \
+              --pluginUrl https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/${{ steps.package.outputs.archive }} \
+              plugins install ${{ steps.package.outputs.plugin_id }}
+            ```
+
+            **Docker / Docker Compose:**
+            ```bash
+            GF_INSTALL_PLUGINS="https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/${{ steps.package.outputs.archive }};${{ steps.package.outputs.plugin_id }}"
+            GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS="${{ steps.package.outputs.plugin_id }}"
+            ```
+
+            **Verify Checksum:**
+            ```bash
+            sha256sum -c SHA256SUMS
+            ```
+
+            See [README.md](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/README.md) for Kubernetes/Helm and air-gapped deployment instructions.
