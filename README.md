@@ -35,7 +35,7 @@ pnpm run build
 docker compose up --build
 ```
 
-Open **http://localhost:3000** and navigate to **Dashboards -> MapColonies Word Cloud Demo**.
+Open **http://localhost:3001** (configurable via `GRAFANA_PORT`, default `3001`) and navigate to **Dashboards -> MapColonies Word Cloud Demo**.
 
 ### On-Demand Re-Seeding
 
