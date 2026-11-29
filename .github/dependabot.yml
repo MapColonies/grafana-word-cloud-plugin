@@ -11,6 +11,16 @@ updates:
       exclude:
         - '@grafana/plugin-e2e'
     open-pull-requests-limit: 5
+    ignore:
+      # Toolchain majors managed by @grafana/create-plugin (.config/)
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@stylistic/eslint-plugin'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'sass-loader'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: 'chore'
       include: 'scope'

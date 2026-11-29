@@ -91,7 +91,7 @@ function getStyles(theme: GrafanaTheme2) {
     header: css({
       padding: theme.spacing(0.75, 1.5),
       borderBottom: `1px solid ${theme.colors.border.weak}`,
-      fontSize: theme.typography.bodySmall.fontSize,
+      fontSize: theme.typography.sm.fontSize,
       fontWeight: theme.typography.fontWeightMedium,
       color: theme.colors.text.secondary,
       unicodeBidi: 'plaintext',
@@ -103,7 +103,7 @@ function getStyles(theme: GrafanaTheme2) {
       padding: theme.spacing(0.75, 1.5),
       color: theme.colors.text.primary,
       textDecoration: 'none',
-      fontSize: theme.typography.bodySmall.fontSize,
+      fontSize: theme.typography.sm.fontSize,
       '&:hover': {
         background: theme.colors.action.hover,
       },

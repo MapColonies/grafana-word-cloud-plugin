@@ -75,7 +75,7 @@ function getStyles(theme: GrafanaTheme2) {
       borderRadius: theme.shape.radius.default,
       boxShadow: theme.shadows.z3,
       color: theme.colors.text.primary,
-      fontSize: theme.typography.bodySmall.fontSize,
+      fontSize: theme.typography.sm.fontSize,
     }),
     header: css({
       display: 'flex',
