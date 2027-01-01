@@ -27,8 +27,8 @@ importers:
         specifier: 13.3.1
         version: 13.3.1(@babel/runtime@8.1.3)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.2)(@codemirror/theme-one-dark@6.1.3)(@types/react@19.3.0)(codemirror@6.0.2)(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(js-cookie@3.0.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(typescript@5.9.3)
       d3-cloud:
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.0.1
+        version: 2.0.1
       d3-scale:
         specifier: ^4.0.3
         version: 4.0.3
@@ -2265,8 +2265,8 @@ packages:
     resolution: {integrity: sha512-Th8qGXoBalmWsstpkuhmBuTsBQIFqYOJtjlBvNVvBfJ8E3uYusBUwUR8HU20U0qKKQkgCvKyR1YjiozWadk5QA==}
     engines: {node: '>=12'}
 
-  d3-cloud@2.0.0:
-    resolution: {integrity: sha512-zIHF7jUkviSOyC0IhrTK3hsiK+sscRYs5JDeQ+SQyeuXs4UZj7gFThBwzJpGmZBElFEQ6jLGeHPNlubvhTY1xw==}
+  d3-cloud@2.0.1:
+    resolution: {integrity: sha512-Tfn+qkpIrRfQ2hRxCJMTAZDz44Q+XxZDSm68arslCHncNFXrvgNYMFegxYzx9xm3ru3BHsfF0nytrw/AGnCDEQ==}
     engines: {node: '>=20'}
 
   d3-color@3.1.1:
@@ -2797,6 +2797,7 @@ packages:
   glob@13.0.7:
     resolution: {integrity: sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   global-directory@5.0.0:
     resolution: {integrity: sha512-1pgFdhK3J2LeM+dVf2Pd424yHx2ou338lC0ErNP2hPx4j8eW1Sp0XqSjNxtk6Tc4Kr5wlWtSvz8cn2yb7/SG/w==}
@@ -7524,7 +7525,7 @@ snapshots:
     dependencies:
       internmap: 2.0.3
 
-  d3-cloud@2.0.0: {}
+  d3-cloud@2.0.1: {}
 
   d3-color@3.1.1: {}
 
